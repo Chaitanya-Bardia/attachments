@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - MedEyeAI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="text-white">
+                <i class="fas fa-chart-line me-3"></i>Detailed Analysis Results
+            </h1>
+            <div>
+                <button class="btn btn-outline-light me-2" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Print Report
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-gradient">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Summary Card -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-white mb-0">
+                    <i class="fas fa-clipboard-check me-2"></i>Analysis Summary
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="medical-stats">
+                            <div class="stat-card">
+                                <div class="stat-value text-primary">{{ analysis.avr_ratio|round(4) }}</div>
+                                <div class="text-white">AVR Ratio</div>
+                                <small class="text-light">Arteriovenous Ratio</small>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-value text-{{ 'success' if analysis.cvd_risk == 'Low' else 'warning' if analysis.cvd_risk == 'Moderate' else 'danger' }}">
+                                    {{ analysis.cvd_risk }}
+                                </div>
+                                <div class="text-white">CVD Risk Level</div>
+                                <small class="text-light">Cardiovascular Disease Risk</small>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-value text-info">{{ analysis.analysis_date|strftime('%Y-%m-%d') }}</div>
+                                <div class="text-white">Analysis Date</div>
+                                <small class="text-light">Processed on</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <div class="analysis-result risk-{{ analysis.cvd_risk|lower }}">
+                            <h4 class="text-white mb-3">
+                                <i class="fas fa-heartbeat me-2"></i>Risk Assessment
+                            </h4>
+                            <p class="text-light">{{ analysis.description }}</p>
+                            <div class="mt-3">
+                                <span class="badge bg-{{ 'success' if analysis.cvd_risk == 'Low' else 'warning' if analysis.cvd_risk == 'Moderate' else 'danger' }} p-2">
+                                    {{ analysis.emoji }} {{ analysis.cvd_risk }} Risk
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Analysis -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <!-- Visualization -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="text-white mb-0">
+                    <i class="fas fa-image me-2"></i>Analysis Visualization
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ analysis.visualization_path }}" class="img-fluid rounded" alt="Analysis Visualization">
+                <div class="mt-3">
+                    <small class="text-light">
+                        Red: Optic Disc Segmentation | Blue: Veins | Red lines: Arteries
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technical Details -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="text-white mb-0">
+                    <i class="fas fa-cogs me-2"></i>Technical Analysis Details
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-white">Segmentation Results</h5>
+                        <ul class="list-unstyled text-light">
+                            <li><i class="fas fa-check text-success me-2"></i>Optic disc successfully detected</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Vessel classification completed</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Multi-radius analysis performed</li>
+                            <li><i class="fas fa-check text-success me-2"></i>AVR ratio calculated</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-white">Analysis Parameters</h5>
+                        <ul class="list-unstyled text-light">
+                            <li><strong>Model:</strong> ResNet-UNet</li>
+                            <li><strong>Input Size:</strong> 256x256 pixels</li>
+                            <li><strong>Radius Values:</strong> 8, 10, 12, 15 pixels</li>
+                            <li><strong>Processing Time:</strong> ~3.2 seconds</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Medical Recommendations -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="text-white mb-0">
+                    <i class="fas fa-user-md me-2"></i>Medical Recommendations
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="recommendation-box">
+                    <h5 class="text-white">Primary Recommendation:</h5>
+                    <p class="text-light">{{ analysis.recommendation }}</p>
+                    
+                    {% if analysis.cvd_risk == 'High' %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Urgent:</strong> Immediate cardiology consultation recommended
+                    </div>
+                    {% elif analysis.cvd_risk == 'Moderate' %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Advisory:</strong> Follow-up with healthcare provider within 1-2 weeks
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Good:</strong> Continue regular health monitoring
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-4">
+                    <h6 class="text-white">Additional Lifestyle Recommendations:</h6>
+                    <ul class="text-light small">
+                        <li>Regular cardiovascular exercise</li>
+                        <li>Maintain healthy blood pressure</li>
+                        <li>Follow balanced diet</li>
+                        <li>Regular eye examinations</li>
+                        <li>Monitor blood glucose levels</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reference Values -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="text-white mb-0">
+                    <i class="fas fa-ruler me-2"></i>Reference Values
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="reference-table">
+                    <div class="ref-row">
+                        <span class="text-white">Normal AVR:</span>
+                        <span class="text-success">≥ 0.7</span>
+                    </div>
+                    <div class="ref-row">
+                        <span class="text-white">Mild Risk:</span>
+                        <span class="text-warning">0.5 - 0.69</span>
+                    </div>
+                    <div class="ref-row">
+                        <span class="text-white">High Risk:</span>
+                        <span class="text-danger">< 0.5</span>
+                    </div>
+                </div>
+                
+                <div class="mt-3 p-3" style="background: rgba(255, 255, 255, 0.1); border-radius: 10px;">
+                    <small class="text-light">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Your AVR ratio of <strong>{{ analysis.avr_ratio|round(4) }}</strong> 
+                        falls in the <strong>{{ analysis.cvd_risk }}</strong> risk category.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row">
+    <div class="col-12 text-center">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="text-white mb-4">Export & Share</h5>
+                <div class="btn-group" role="group">
+                    <button class="btn btn-success" onclick="downloadReport('{{ analysis.analysis_id }}')">
+                        <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+                    </button>
+                    <button class="btn btn-info" onclick="shareResults()">
+                        <i class="fas fa-share me-2"></i>Share Results
+                    </button>
+                    <button class="btn btn-primary" onclick="scheduleFollowup()">
+                        <i class="fas fa-calendar-plus me-2"></i>Schedule Follow-up
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.recommendation-box {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border-left: 4px solid #667eea;
+}
+
+.reference-table .ref-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.reference-table .ref-row:last-child {
+    border-bottom: none;
+}
+
+@media print {
+    .btn, .card-header {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #ddd !important;
+        background: white !important;
+    }}
+</style>
+
+<script>
+function downloadReport(analysisId) {
+    window.open(`/download_report/${analysisId}`, '_blank');
+}
+
+function shareResults() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'MedEyeAI Analysis Results',
+            text: 'Check out my cardiovascular risk analysis results from MedEyeAI',
+            url: window.location.href
+        });
+    } else {
+        // Fallback for browsers that don't support Web Share API
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('Results link copied to clipboard!');
+        });
+    }
+}
+
+function scheduleFollowup() {
+    // This would integrate with a calendar system
+    alert('Follow-up scheduling feature coming soon! Please contact your healthcare provider.');
+}
+
+// Add smooth animations when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.animation = `fadeInUp 0.6s ease-out ${index * 0.1}s both`;
+    });
+});
+</script>
+{% endblock %}

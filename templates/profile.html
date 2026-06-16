@@ -1,0 +1,269 @@
+<!-- templates/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}Profile Settings - MedEyeAI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="text-white mb-4">
+            <i class="fas fa-user-cog me-3"></i>Profile Settings
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <!-- Profile Card -->
+        <div class="card">
+            <div class="card-header text-center">
+                <div class="profile-avatar mb-3">
+                    <i class="fas fa-user-circle fa-5x text-primary"></i>
+                </div>
+                <h4 class="text-white">{{ session.username }}</h4>
+                <p class="text-light">Medical Professional</p>
+            </div>
+            <div class="card-body">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ total_analyses }}</div>
+                        <div class="stat-label">Total Analyses</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">{{ last_login }}</div>
+                        <div class="stat-label">Last Login</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="text-white mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light">
+                        <i class="fas fa-chart-line me-2"></i>New Analysis
+                    </a>
+                    <button class="btn btn-outline-light" onclick="exportAllData()">
+                        <i class="fas fa-download me-2"></i>Export All Data
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="deleteAccount()">
+                        <i class="fas fa-trash me-2"></i>Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <!-- Profile Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="text-white mb-0">
+                    <i class="fas fa-user me-2"></i>Profile Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="profileForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-white">Username</label>
+                            <input type="text" class="form-control" value="{{ session.username }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-white">Email Address</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" name="email">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-white">First Name</label>
+                            <input type="text" class="form-control" name="first_name" placeholder="Enter first name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-white">Last Name</label>
+                            <input type="text" class="form-control" name="last_name" placeholder="Enter last name">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white">Profession</label>
+                        <select class="form-control" name="profession">
+                            <option value="">Select profession</option>
+                            <option value="doctor">Medical Doctor</option>
+                            <option value="ophthalmologist">Ophthalmologist</option>
+                            <option value="cardiologist">Cardiologist</option>
+                            <option value="researcher">Medical Researcher</option>
+                            <option value="student">Medical Student</option>
+                            <option value="other">Other Healthcare Professional</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-gradient">
+                        <i class="fas fa-save me-2"></i>Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Security Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="text-white mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Security Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="passwordForm">
+                    <div class="mb-3">
+                        <label class="form-label text-white">Current Password</label>
+                        <input type="password" class="form-control" name="current_password" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-white">New Password</label>
+                            <input type="password" class="form-control" name="new_password" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-white">Confirm New Password</label>
+                            <input type="password" class="form-control" name="confirm_password" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-key me-2"></i>Change Password
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Analysis History -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="text-white mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Analysis History
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Filename</th>
+                                <th>AVR Ratio</th>
+                                <th>Risk</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analysisHistory">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-avatar {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    text-align: center;
+}
+
+.stat-item {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #667eea;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalysisHistory();
+});
+
+async function loadAnalysisHistory() {
+    try {
+        const response = await fetch('/api/recent_analyses');
+        const analyses = await response.json();
+        
+        const tbody = document.getElementById('analysisHistory');
+        tbody.innerHTML = '';
+        
+        analyses.slice(0, 5).forEach(analysis => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${new Date(analysis.analysis_date).toLocaleDateString()}</td>
+                <td>${analysis.filename}</td>
+                <td>${analysis.avr_ratio.toFixed(4)}</td>
+                <td><span class="badge bg-${getRiskColor(analysis.cvd_risk)}">${analysis.cvd_risk}</span></td>
+                <td>
+                    <a href="/results/${analysis.analysis_id}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading analysis history:', error);
+    }
+}
+
+function getRiskColor(risk) {
+    switch(risk.toLowerCase()) {
+        case 'low': return 'success';
+        case 'moderate': return 'warning';
+        case 'high': return 'danger';
+        default: return 'secondary';
+    }
+}
+
+function exportAllData() {
+    if (confirm('Export all your analysis data? This will download a comprehensive report.')) {
+        window.open('/export_user_data', '_blank');
+    }
+}
+
+function deleteAccount() {
+    if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+        if (confirm('This will permanently delete all your data. Are you absolutely sure?')) {
+            fetch('/delete_account', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Account deleted successfully');
+                        window.location.href = '/';
+                    } else {
+                        alert('Error deleting account: ' + data.error);
+                    }
+                });
+        }
+    }
+}
+</script>
+{% endblock %}

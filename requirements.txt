@@ -1,0 +1,11 @@
+Flask
+numpy
+opencv-python
+pandas
+Pillow
+torch
+torchvision
+reportlab
+albumentations
+matplotlib
+requests

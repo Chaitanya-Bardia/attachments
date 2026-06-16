@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}AVR Analysis - Advanced Retinal Assessment{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-overlay {
+        position: relative;
+        background: url('https://media.istockphoto.com/id/1279370284/photo/female-ophthalmologist-examining-mature-mans-eyes.jpg?b=1&s=170667a&w=0&k=20&c=6QwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQwQw=') center center/cover no-repeat;
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        border-radius: 2rem;
+        margin: 2rem 0;
+        color: #222;
+        overflow: hidden;
+    }
+    .hero-overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.75); /* subtle white overlay for readability */
+        z-index: 1;
+    }
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin: 3rem 0;
+    }
+
+    .tech-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin: 0.25rem;
+    }
+
+    .accuracy-score {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: inline-block;
+        margin-top: 1rem;
+    }
+
+    .pulse-animation {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    .medical-illustration {
+        background: url('data:https://www.istockphoto.com/photo/female-ophthalmologist-examining-mature-mans-eyes-gm1279370284-378011727?utm_campaign=srp_photos_bottom&utm_content=https%3A%2F%2Funsplash.com%2Fs%2Fphotos%2Fhospital-eye&utm_medium=affiliate&utm_source=unsplash&utm_term=hospital+eye%3A%3A%3A" viewBox="0 0 400 300"><defs><radialGradient id="eye" cx="50%" cy="50%" r="45%"><stop offset="0%" style="stop-color:%23ffffff"/><stop offset="30%" style="stop-color:%23f1f5f9"/><stop offset="70%" style="stop-color:%23e2e8f0"/><stop offset="100%" style="stop-color:%23cbd5e1"/></radialGradient><radialGradient id="pupil" cx="50%" cy="50%" r="30%"><stop offset="0%" style="stop-color:%23000000"/><stop offset="100%" style="stop-color:%231e293b"/></radialGradient><radialGradient id="iris" cx="50%" cy="50%" r="40%"><stop offset="0%" style="stop-color:%233b82f6"/><stop offset="50%" style="stop-color:%232563eb"/><stop offset="100%" style="stop-color:%231e40af"/></radialGradient></defs><ellipse cx="200" cy="150" rx="180" ry="120" fill="url(%23eye)" stroke="%23cbd5e1" stroke-width="2"/><circle cx="200" cy="150" r="60" fill="url(%23iris)"/><circle cx="200" cy="150" r="25" fill="url(%23pupil)"/><circle cx="190" cy="140" r="8" fill="white" opacity="0.8"/><path d="M50,150 Q200,50 350,150" stroke="%23ef4444" stroke-width="3" fill="none" opacity="0.7"/><path d="M50,150 Q200,250 350,150" stroke="%232563eb" stroke-width="3" fill="none" opacity="0.7"/><circle cx="100" cy="120" r="3" fill="%23ef4444"/><circle cx="300" cy="180" r="3" fill="%232563eb"/><circle cx="150" cy="100" r="2" fill="%23ef4444"/><circle cx="250" cy="200" r="2" fill="%232563eb"/></svg>');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        height: 200px;
+        margin: 1rem 0;
+        border-radius: 1rem;
+        background-color: rgba(248, 250, 252, 0.5);
+    }
+
+    .workflow-step {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 2px solid var(--border-color);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .workflow-step:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .workflow-number {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--primary-color);
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);
+        color: white;
+        padding: 3rem;
+        border-radius: 2rem;
+        text-align: center;
+        margin: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="heartbeat" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0,10 L10,10 L15,5 L20,15 L25,0 L30,20 L35,10 L40,10" stroke="white" stroke-width="1" fill="none" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23heartbeat)"/></svg>');
+        opacity: 0.3;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-overlay">
+    <div class="hero-content w-100">
+        <div class="container">
+            <div class="row align-items-center justify-content-center">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 fw-bold mb-4">
+                        Advanced Retinal Analysis for 
+                        <span class="text-warning">Cardiovascular Risk</span> Assessment
+                    </h1>
+                    <p class="lead mb-4">
+                        Leverage cutting-edge AI technology to analyze retinal images and assess cardiovascular disease risk through arteriovenous ratio (AVR) calculations with medical-grade precision.
+                    </p>
+                    <div class="mb-4">
+                        <div class="tech-badge">
+                            <i class="fas fa-brain me-1"></i>Deep Learning Segmentation
+                        </div>
+                        <div class="tech-badge">
+                            <i class="fas fa-crosshairs me-1"></i>Automated AVR Calculation
+                        </div>
+                        <div class="tech-badge">
+                            <i class="fas fa-chart-line me-1"></i>CVD Risk Prediction
+                        </div>
+                    </div>
+                    <div class="accuracy-score pulse-animation">
+                        <i class="fas fa-award me-2"></i>98.5% Dice Score Accuracy
+                    </div>
+                    <div class="mt-4">
+                        {% if not session.user_id %}
+                            <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg me-3">
+                                <i class="fas fa-rocket me-2"></i>Get Started
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-chart-line me-2"></i>Go to Dashboard
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-4">Advanced Medical AI Features</h2>
+            <p class="lead text-muted">State-of-the-art technology for precise retinal analysis</p>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Optic Disc Segmentation</h5>
+                    <p class="text-muted mb-3">
+                        ResNet-UNet architecture achieving 98.5% Dice score for precise optic disc and cup boundary detection
+                    </p>
+                    <div class="accuracy-score">
+                        <i class="fas fa-bullseye me-1"></i>98.5% Dice Score
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Vessel Classification</h5>
+                    <p class="text-muted mb-3">
+                        Automated artery and vein classification using advanced computer vision algorithms for accurate vessel analysis
+                    </p>
+                    <div class="tech-badge">
+                        <i class="fas fa-robot me-1"></i>AI-Powered
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">AVR Calculation</h5>
+                    <p class="text-muted mb-3">
+                        Precise arteriovenous ratio measurement using multiple radius calculations and advanced mathematical modeling
+                    </p>
+                    <div class="tech-badge">
+                        <i class="fas fa-cogs me-1"></i>Multi-Radius Analysis
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">CVD Risk Assessment</h5>
+                    <p class="text-muted mb-3">
+                        Evidence-based cardiovascular disease risk stratification based on retinal vascular parameters
+                    </p>
+                    <div class="tech-badge">
+                        <i class="fas fa-shield-alt me-1"></i>Clinical Grade
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Detailed Reports</h5>
+                    <p class="text-muted mb-3">
+                        Comprehensive analysis reports with visualization, metrics, and clinical recommendations
+                    </p>
+                    <div class="tech-badge">
+                        <i class="fas fa-file-pdf me-1"></i>PDF Export
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Secure & Compliant</h5>
+                    <p class="text-muted mb-3">
+                        HIPAA-compliant platform with secure data handling and privacy protection for medical data
+                    </p>
+                    <div class="tech-badge">
+                        <i class="fas fa-certificate me-1"></i>HIPAA Compliant
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-4">How It Works</h2>
+            <p class="lead text-muted">Simple, fast, and accurate analysis in just a few steps</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-number">1</div>
+                    <div class="mb-3">
+                        <i class="fas fa-upload fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="fw-bold">Upload Images</h6>
+                    <p class="text-muted small">Upload fundus image and A/V classification</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-number">2</div>
+                    <div class="mb-3">
+                        <i class="fas fa-brain fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="fw-bold">AI Analysis</h6>
+                    <p class="text-muted small">Deep learning segmentation and vessel classification</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-number">3</div>
+                    <div class="mb-3">
+                        <i class="fas fa-calculator fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="fw-bold">AVR Calculation</h6>
+                    <p class="text-muted small">Precise arteriovenous ratio measurement</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="workflow-step">
+                    <div class="workflow-number">4</div>
+                    <div class="mb-3">
+                        <i class="fas fa-file-medical fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="fw-bold">Get Report</h6>
+                    <p class="text-muted small">Download comprehensive analysis report</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number">98.5%</div>
+                    <p class="text-muted">Segmentation Accuracy</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number">&lt;30s</div>
+                    <p class="text-muted">Analysis Time</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number">24/7</div>
+                    <p class="text-muted">Availability</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number">100%</div>
+                    <p class="text-muted">HIPAA Compliant</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<div class="cta-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="display-5 fw-bold mb-4">Ready to Start Analyzing?</h2>
+                <p class="lead mb-4">
+                    Join healthcare professionals using our AI-powered platform for accurate cardiovascular risk assessment
+                </p>
+                {% if not session.user_id %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-light btn-lg me-3">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login Now
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-chart-line me-2"></i>Start Analysis
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

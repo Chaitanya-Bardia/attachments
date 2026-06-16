@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\AVR_calculation-main\AVR_calculation-main\main.py", line 1503, in <module>
+    class ResNetUNet(nn.Module):
+                     ^^
+NameError: name 'nn' is not defined. Did you mean: 'np'?

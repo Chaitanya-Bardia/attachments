@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AVR Analysis{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-hero {
+        background: url('https://www.istockphoto.com/photo/female-ophthalmologist-examining-mature-mans-eyes-gm1279370284-378011727?utm_campaign=srp_photos_bottom&utm_content=https%3A%2F%2Funsplash.com%2Fs%2Fphotos%2Fhospital-eye&utm_medium=affiliate&utm_source=unsplash&utm_term=hospital+eye%3A%3A%3A') center center/cover no-repeat;
+        min-height: 320px;
+        border-radius: 1rem;
+        position: relative;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: left;
+    }
+    .dashboard-hero-overlay {
+        background: rgba(255,255,255,0.85);
+        padding: 2rem 3rem;
+        border-radius: 1rem;
+        max-width: 420px;
+        margin-left: 2rem;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    .upload-area {
+        border: 2px dashed var(--border-color);
+        border-radius: 1rem;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+    
+    .upload-area:hover {
+        border-color: var(--primary-color);
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    
+    .upload-area.dragover {
+        border-color: var(--primary-color);
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        transform: scale(1.02);
+    }
+    
+    .analysis-result {
+        display: none;
+        margin-top: 2rem;
+    }
+    
+    .risk-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+    
+    .risk-low {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #059669;
+    }
+    
+    .risk-moderate {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #d97706;
+    }
+    
+    .risk-high {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: #dc2626;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+    <div class="dashboard-hero-overlay">
+        <h2 style="font-weight: bold; color: #2563eb;">Welcome to AVR Analysis</h2>
+        <p style="font-size: 1.1rem; color: #222;">
+            Upload your fundus and vessel images to get an automated AVR and CVD risk report, powered by AI and reviewed by medical experts.
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-upload me-2"></i>Upload Images for Analysis</h4>
+            </div>
+            <div class="card-body">
+                <form id="analysisForm" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-eye me-2"></i>Fundus Image
+                            </label>
+                            <div class="upload-area" id="fundusUpload">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h6>Drop fundus image here</h6>
+                                <p class="text-muted small">or click to browse</p>
+                                <input type="file" class="form-control" id="fundus_image" name="fundus_image" accept="image/*" required style="display: none;">
+                            </div>
+                            <div id="fundusPreview" class="mt-3"></div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-project-diagram me-2"></i>A/V Classification
+                            </label>
+                            <div class="upload-area" id="avUpload">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h6>Drop A/V classification here</h6>
+                                <p class="text-muted small">or click to browse</p>
+                                <input type="file" class="form-control" id="av_classification" name="av_classification" accept="image/*" required style="display: none;">
+                            </div>
+                            <div id="avPreview" class="mt-3"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">
+                            <i class="fas fa-brain me-2"></i>Start Analysis
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Analyzing images... This may take up to 30 seconds</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line me-2"></i>Analysis Results</h5>
+            </div>
+            <div class="card-body" id="results">
+                <div class="text-center text-muted">
+                    <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                    <p>Upload images to see analysis results</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="analysis-result" id="analysisResult">
+    <div class="card">
+        <div class="card-header">
+            <h5><i class="fas fa-image me-2"></i>Analysis Visualization</h5>
+        </div>
+        <div class="card-body text-center">
+            <img id="visualizationImage" class="img-fluid rounded" style="max-height: 600px;">
+            <div class="mt-3">
+                <button class="btn btn-success" id="downloadReportBtn">
+                    <i class="fas fa-download me-2"></i>Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// File upload handling with drag and drop
+function setupFileUpload(uploadAreaId, inputId, previewId) {
+    const uploadArea = document.getElementById(uploadAreaId);
+    const fileInput = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+    
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            showPreview(files[0], preview);
+        }
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            showPreview(e.target.files[0], preview);
+        }
+    });
+}
+
+function showPreview(file, previewElement) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewElement.innerHTML = `
+            <img src="${e.target.result}" class="img-fluid rounded" style="max-height: 150px;">
+            <p class="small text-muted mt-2">${file.name}</p>
+        `;
+    };
+    reader.readAsDataURL(file);
+}
+
+// Initialize upload areas
+setupFileUpload('fundusUpload', 'fundus_image', 'fundusPreview');
+setupFileUpload('avUpload', 'av_classification', 'avPreview');
+
+// Form submission
+document.getElementById('analysisForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const results = document.getElementById('results');
+    
+    // Show loading state
+    analyzeBtn.disabled = true;
+    loadingSpinner.style.display = 'block';
+    
+    try {
+        const response = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show results
+            results.innerHTML = `
+                <div class="text-center">
+                    <h6 class="fw-bold mb-3">Analysis Complete!</h6>
+                    <div class="mb-3">
+                        <span class="risk-badge risk-${data.cvd_analysis.risk_level.toLowerCase()}">
+                            ${data.cvd_analysis.emoji} ${data.cvd_analysis.risk_level} Risk
+                        </span>
+                    </div>
+                    <p class="mb-2"><strong>AVR Ratio:</strong> ${data.avr_ratio}</p>
+                    <p class="small text-muted">${data.cvd_analysis.description}</p>
+                </div>
+            `;
+            
+            // Show visualization
+            document.getElementById('visualizationImage').src = data.visualization_path;
+            document.getElementById('analysisResult').style.display = 'block';
+            document.getElementById('downloadReportBtn').onclick = () => {
+                window.location.href = `/download_report/${data.analysis_id}`;
+            };
+            
+        } else {
+            results.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    ${data.error}
+                </div>
+            `;
+        }
+    } catch (error) {
+        results.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                An error occurred during analysis
+            </div>
+        `;
+    } finally {
+        analyzeBtn.disabled = false;
+        loadingSpinner.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}
